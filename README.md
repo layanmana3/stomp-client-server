@@ -23,3 +23,24 @@ java -cp target/classes bgu.spl.net.impl.stomp.StompServer 7777 reactor
 ## Implementation limits
 
 The channel overload in [ConnectionsImplements](server/src/main/java/bgu/spl/net/srv/ConnectionsImplements.java) is empty. The protocol handler sends to connection IDs directly. Full STOMP 1.2 compliance has not been verified.
+
+## Connection isolation
+
+```mermaid
+flowchart TD
+  Client[C++ client] --> TCP[TCP socket]
+  TCP --> TPC[Thread per client]
+  TCP --> Reactor[Reactor]
+  TPC --> Protocol[STOMP protocol handler]
+  Reactor --> Protocol
+  Protocol --> Registry[Connection registry]
+  Registry --> Inbox[Subscriber handler]
+```
+
+The [two-client check](server/checks/ConnectionCheck.java) exercises ID allocation, delivery isolation and removal of one connection while another remains usable. It uses in-memory handlers. It does not exercise TCP framing or channel broadcasts.
+
+```sh
+cd server
+javac -d target/checks -sourcepath src/main/java checks/ConnectionCheck.java
+java -cp target/checks ConnectionCheck
+```

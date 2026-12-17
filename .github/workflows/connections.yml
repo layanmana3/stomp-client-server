@@ -1,0 +1,17 @@
+name: Connection registry
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  two-clients:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - working-directory: server
+        run: |
+          javac -d target/checks -sourcepath src/main/java checks/ConnectionCheck.java
+          java -cp target/checks ConnectionCheck
