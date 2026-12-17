@@ -1,38 +1,25 @@
-# STOMP Client-Server System (Java & C++)
+# STOMP messaging system
 
-A client-server messaging system based on the **STOMP 1.2 protocol**, implemented as part of the SPL231 course.
-The system allows users to subscribe to channels and receive real-time event updates.
+A Java server and C++ client for reporting game events to subscribers over TCP. This SPL231 course project explores two server concurrency models using the same protocol implementation.
 
----
+## Follow a message
 
-## 🚀 Features
-- Java server supporting **Thread-Per-Client (TPC)** and **Reactor** architectures
-- Full implementation of STOMP frames:
-  - CONNECT, SEND, SUBSCRIBE, UNSUBSCRIBE, DISCONNECT
-  - MESSAGE, RECEIPT, ERROR
-- C++ client with **multithreading**:
-  - One thread for keyboard input
-  - One thread for socket communication
-- Real-time message broadcasting to subscribed channels
-- Game event reporting using **JSON parsing**
+1. The [client](client/src) separates keyboard input from socket reads.
+2. The [server entry point](server/src/main/java/bgu/spl/net/impl/stomp/StompServer.java) selects a thread per client or a four-thread reactor.
+3. The [protocol handler](server/src/main/java/bgu/spl/net/impl/stomp/StompMessagingProtocolImplemnt.java) processes frames and sends events to individual subscriber connections.
 
----
+## Build the server
 
-## 🧱 Project Structure
-stomp-client-server/
+From a checkout with Maven and a JDK supporting Java 8 source compatibility, run one of these configurations.
 
-├── server/ # Java (Maven) – STOMP server
+```bash
+cd server
+mvn compile
+java -cp target/classes bgu.spl.net.impl.stomp.StompServer 7777 tpc
+# Alternatively, after stopping the first server
+java -cp target/classes bgu.spl.net.impl.stomp.StompServer 7777 reactor
+```
 
-└── client/ # C++ – STOMP client
+## Implementation limits
 
----
-
-## 🛠️ Technologies
-- Java (Sockets, Multithreading, Maven)
-- C++ (Sockets, Threads)
-- STOMP 1.2 Protocol
-- Client-Server Architecture
-- Concurrency & Networking
-
-
-
+The channel overload in [ConnectionsImplements](server/src/main/java/bgu/spl/net/srv/ConnectionsImplements.java) is empty. The protocol handler sends to connection IDs directly. Full STOMP 1.2 compliance has not been verified.
